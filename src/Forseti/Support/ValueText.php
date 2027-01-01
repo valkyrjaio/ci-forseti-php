@@ -12,12 +12,20 @@ declare(strict_types=1);
 
 namespace Valkyrja\Forseti\Support;
 
+use Valkyrja\Forseti\Vector\Data\AnyOrderList;
+
 use function array_is_list;
 use function array_map;
+use function get_debug_type;
+use function implode;
 use function is_array;
+use function is_finite;
+use function is_float;
+use function is_scalar;
 use function json_encode;
 use function ksort;
 
+use const JSON_INVALID_UTF8_SUBSTITUTE;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_LINE_TERMINATORS;
 use const JSON_UNESCAPED_SLASHES;
@@ -27,32 +35,57 @@ use const SORT_STRING;
 class ValueText
 {
     /**
-     * Write a value of a JSON file as the text that a message shows.
+     * Write a value as the text that a message shows.
      */
     public static function fromValue(mixed $value): string
     {
-        return json_encode(
-            static::sortKeys($value),
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS
-        );
+        if ($value instanceof AnyOrderList) {
+            $value = $value->elements;
+        }
+
+        if (is_array($value)) {
+            return array_is_list($value) ? static::fromList($value) : static::fromMap($value);
+        }
+
+        if ($value !== null && (! is_scalar($value) || (is_float($value) && ! is_finite($value)))) {
+            return '<' . get_debug_type($value) . '>';
+        }
+
+        return static::fromScalar($value);
     }
 
     /**
-     * Put the keys of each map in the order of their code points.
+     * @param list<mixed> $list
      */
-    protected static function sortKeys(mixed $value): mixed
+    protected static function fromList(array $list): string
     {
-        if (! is_array($value)) {
-            return $value;
+        return '[' . implode(',', array_map(static::fromValue(...), $list)) . ']';
+    }
+
+    /**
+     * Write a map with its keys in the order of their code points.
+     *
+     * @param array<array-key, mixed> $map
+     */
+    protected static function fromMap(array $map): string
+    {
+        ksort($map, SORT_STRING);
+
+        $entries = [];
+
+        /** @var mixed $value */
+        foreach ($map as $key => $value) {
+            $entries[] = static::fromScalar((string) $key) . ':' . static::fromValue($value);
         }
 
-        if (array_is_list($value)) {
-            return array_map(static::sortKeys(...), $value);
-        }
+        return '{' . implode(',', $entries) . '}';
+    }
 
-        ksort($value, SORT_STRING);
-
-        // The sort can give the keys of a map the order of a list, and JSON then shows an array as a list.
-        return (object) array_map(static::sortKeys(...), $value);
+    protected static function fromScalar(string|int|float|bool|null $value): string
+    {
+        return json_encode(
+            $value,
+            JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS
+        );
     }
 }
