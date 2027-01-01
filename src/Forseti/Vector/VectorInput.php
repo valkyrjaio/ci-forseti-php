@@ -16,7 +16,6 @@ use Closure;
 use Valkyrja\Forseti\Support\ValueText;
 use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 
-use function abs;
 use function array_is_list;
 use function array_key_exists;
 use function fmod;
@@ -27,6 +26,7 @@ use function is_int;
 use function is_string;
 
 use const PHP_INT_MAX;
+use const PHP_INT_MIN;
 
 class VectorInput
 {
@@ -77,7 +77,7 @@ class VectorInput
     public static function integer(mixed $value): int
     {
         // A cast of a number that no integer can hold gives another number
-        if (is_float($value) && fmod($value, 1.0) === 0.0 && abs($value) < PHP_INT_MAX) {
+        if (is_float($value) && fmod($value, 1.0) === 0.0 && $value >= PHP_INT_MIN && $value < PHP_INT_MAX) {
             return (int) $value;
         }
 
