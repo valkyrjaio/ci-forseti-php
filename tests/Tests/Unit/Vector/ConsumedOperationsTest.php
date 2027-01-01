@@ -24,6 +24,7 @@ use Valkyrja\Forseti\Vector\VectorParity;
 
 use function chmod;
 use function file_put_contents;
+use function is_readable;
 use function mkdir;
 
 final class ConsumedOperationsTest extends ForsetiTestCase
@@ -117,8 +118,12 @@ final class ConsumedOperationsTest extends ForsetiTestCase
         file_put_contents($file, '<?php');
         chmod($file, 0);
 
+        if (is_readable($file)) {
+            self::markTestSkipped('This user can read each file');
+        }
+
         $this->expectException(VectorDefectException::class);
-        $this->expectExceptionMessage("Cannot read `$file`");
+        $this->expectExceptionMessage("Cannot read `$file`: it is not a readable file");
 
         $this->parity->getConsumedOperations($this->directory->path);
     }

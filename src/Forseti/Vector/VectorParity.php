@@ -41,7 +41,11 @@ use const T_CONSTANT_ENCAPSED_STRING;
 
 readonly class VectorParity
 {
-    /** The method of the loader and the method of the reporter that take an operation. */
+    /**
+     * The method of the loader and the method of the reporter that take an operation.
+     *
+     * @var list<string>
+     */
     protected const array CONSUMER_METHODS = ['getCases', 'provideVectors'];
 
     protected VectorLoader $loader;
@@ -130,7 +134,7 @@ readonly class VectorParity
             $source = @file_get_contents($file);
 
             if ($source === false) {
-                throw new VectorDefectException("Cannot read `$file`");
+                throw new VectorDefectException("Cannot read `$file`: it is not a readable file");
             }
 
             $operations = [...$operations, ...$this->getOperationsOfSource($source)];
@@ -184,7 +188,7 @@ readonly class VectorParity
         $operations = [];
 
         foreach ($tokens as $index => $token) {
-            if (! $token->is(self::CONSUMER_METHODS) || ($tokens[$index + 1] ?? null)?->text !== '(') {
+            if (! $token->is(static::CONSUMER_METHODS) || ($tokens[$index + 1] ?? null)?->text !== '(') {
                 continue;
             }
 

@@ -81,8 +81,8 @@ $outcome = $parity->pinnedRevision();
 $outcome = $parity->consumers('container', $parity->getConsumedOperations(__DIR__ . '/tests'));
 ```
 
-Write the operation as a literal string in the call of `getCases()`. An operation
-in a constant or a variable does not count:
+Write the operation as a literal string, as the first argument and without its
+name. An operation in a constant or a variable does not count:
 
 ```php
 $loader->getCases('container.manager.child-container.get-service');
