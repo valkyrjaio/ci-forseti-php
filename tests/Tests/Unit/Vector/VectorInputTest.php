@@ -42,6 +42,14 @@ final class VectorInputTest extends ForsetiTestCase
         VectorInput::integer($value);
     }
 
+    public function testAValueThatIsNoArrayIsNoList(): void
+    {
+        $this->expectException(VectorDefectException::class);
+        $this->expectExceptionMessage('The test reads a list, and the vector holds null');
+
+        VectorInput::list(null);
+    }
+
     public function testAnIntegerKeepsItsValue(): void
     {
         self::assertSame(-3, VectorInput::integer(-3.0));
