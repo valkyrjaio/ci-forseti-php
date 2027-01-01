@@ -161,10 +161,15 @@ readonly class VectorLoader
             static fn (string $name): bool => str_ends_with($name, '.json')
         );
 
-        return array_values(array_map(
+        $operations = array_map(
             static fn (string $name): string => "$component." . substr($name, 0, -strlen('.json')),
             $files
-        ));
+        );
+
+        // The extension changes the order of `all.json` and `all-by.json`
+        sort($operations, SORT_STRING);
+
+        return $operations;
     }
 
     /**
@@ -179,6 +184,8 @@ readonly class VectorLoader
         if ($names === false) {
             throw new VectorDefectException("Cannot read `$directory`: it is not a readable directory");
         }
+
+        $names = array_diff($names, ['.', '..']);
 
         sort($names, SORT_STRING);
 
