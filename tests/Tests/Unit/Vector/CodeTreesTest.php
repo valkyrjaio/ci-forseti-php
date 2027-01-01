@@ -56,7 +56,7 @@ final class CodeTreesTest extends ForsetiTestCase
         $this->expectException(VectorDefectException::class);
         $this->expectExceptionMessage('Cannot read `' . __DIR__ . '/absent`: it is not a readable directory');
 
-        new CodeTrees(self::SOURCE, [__DIR__ . '/absent']);
+        new CodeTrees(self::SOURCE, [__DIR__ . '/absent'])->isRaisedByTests(new RuntimeException());
     }
 
     public function testADirectoryWhoseNameStartsTheSameIsAnotherTree(): void

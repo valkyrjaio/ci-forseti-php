@@ -21,6 +21,7 @@ use Valkyrja\Forseti\Tests\Abstract\ForsetiTestCase;
 use Valkyrja\Forseti\Tests\Fixtures\Source\SampleErrorFixture;
 use Valkyrja\Forseti\Tests\Fixtures\Source\SampleFirstExceptionFixture;
 use Valkyrja\Forseti\Vector\CodeTrees;
+use Valkyrja\Forseti\Vector\Data\AnyOrderList;
 use Valkyrja\Forseti\Vector\Data\VectorCase;
 use Valkyrja\Forseti\Vector\Enum\Comparison;
 use Valkyrja\Forseti\Vector\VectorRunner;
@@ -62,5 +63,12 @@ final class VectorRunnerTest extends ForsetiTestCase
 
         self::assertSame($status, $outcome->status);
         self::assertSame($message, $outcome->message);
+    }
+
+    public function testOnlyAListHasNoOrder(): void
+    {
+        self::assertInstanceOf(AnyOrderList::class, VectorRunner::anyOrder([1, 2]));
+        self::assertSame(['a' => 1], VectorRunner::anyOrder(['a' => 1]));
+        self::assertNull(VectorRunner::anyOrder(null));
     }
 }
