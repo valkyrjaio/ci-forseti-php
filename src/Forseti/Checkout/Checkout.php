@@ -34,7 +34,7 @@ readonly class Checkout
      *
      * @param array<string, string>|null $environment The environment, or null for the one of the process
      */
-    public static function fromEnvironment(array|null $environment = null): self
+    public static function fromEnvironment(array|null $environment = null): static
     {
         $path = ($environment ?? getenv())[self::PATH_VARIABLE] ?? '';
 
@@ -44,6 +44,6 @@ readonly class Checkout
             );
         }
 
-        return new self($path);
+        return new static($path);
     }
 }

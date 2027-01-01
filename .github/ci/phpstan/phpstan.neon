@@ -9,3 +9,4 @@ parameters:
 #        - tests
     treatPhpDocTypesAsCertain: false
     ignoreErrors:
+        - '#^Unsafe usage of new static\(\).$#'

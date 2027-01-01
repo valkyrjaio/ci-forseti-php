@@ -23,4 +23,12 @@ final class CheckoutTest extends ForsetiTestCase
     {
         self::assertSame(getenv('VALKYRJA_VECTORS_PATH'), Checkout::fromEnvironment()->path);
     }
+
+    public function testFromEnvironmentGivesTheSubclassThatCallsIt(): void
+    {
+        $checkout = new readonly class('') extends Checkout {
+        };
+
+        self::assertInstanceOf($checkout::class, $checkout::fromEnvironment());
+    }
 }
