@@ -172,9 +172,10 @@ it never throws for a check that does not pass:
   change.
 - `knownComponents()` and `knownAdapters()`: Forseti has vectors for each
   component and each adapter that `parity.json` declares.
-- `consumers()`: the tests use each operation of a component. It takes the list
-  of the operations that the tests use, and `getConsumedOperations()` reads that
-  list from the source of the tests.
+- `consumers()`: the tests use each operation of a component. An undeclared
+  component is a gap, and an operation of an undeclared adapter does not count.
+  The check takes the list of the operations that the tests use, and
+  `getConsumedOperations()` reads that list from the source of the tests.
 
 ```php
 use Valkyrja\Forseti\Checkout\Checkout;
@@ -193,15 +194,14 @@ Write the operation as a literal string, as the first argument and without its
 name. An operation in a constant or a variable does not count. Where your tests
 load the cases through a method of your own, name that method in
 `CONSUMER_METHODS` in a subclass of `VectorParity`. The list replaces the default
-one, which holds `getCases` and `provideVectors`. Name each of those that your
-tests call too:
+one, so start from the default list:
 
 ```php
 VectorCases::provide('container.manager.child-container.get-service');
 
 readonly class AppVectorParity extends VectorParity
 {
-    protected const array CONSUMER_METHODS = ['provide'];
+    protected const array CONSUMER_METHODS = [...parent::CONSUMER_METHODS, 'provide'];
 }
 ```
 

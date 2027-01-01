@@ -30,6 +30,10 @@ final class ConsumedOperationsTest extends ForsetiTestCase
 {
     private TemporaryDirectoryFixture $directory;
 
+    private Checkout $checkout;
+
+    private Manifest $manifest;
+
     private VectorParity $parity;
 
     /**
@@ -65,10 +69,9 @@ final class ConsumedOperationsTest extends ForsetiTestCase
         parent::setUp();
 
         $this->directory = new TemporaryDirectoryFixture();
-        $this->parity    = new VectorParity(
-            new Checkout(HarnessVectorFixture::getPath('checkouts/valid')),
-            new Manifest(HarnessVectorFixture::getPath('manifests/declared.json'))
-        );
+        $this->checkout  = new Checkout(HarnessVectorFixture::getPath('checkouts/valid'));
+        $this->manifest  = new Manifest(HarnessVectorFixture::getPath('manifests/declared.json'));
+        $this->parity    = new VectorParity($this->checkout, $this->manifest);
     }
 
     #[Override]
@@ -104,13 +107,24 @@ final class ConsumedOperationsTest extends ForsetiTestCase
 
     public function testASubclassNamesItsOwnConsumerMethods(): void
     {
-        $parity = new readonly class(new Checkout(HarnessVectorFixture::getPath('checkouts/valid')), new Manifest(HarnessVectorFixture::getPath('manifests/declared.json'))) extends VectorParity {
+        $parity = new readonly class($this->checkout, $this->manifest) extends VectorParity {
             protected const array CONSUMER_METHODS = ['provide'];
         };
 
         file_put_contents("{$this->directory->path}/ATest.php", '<?php provide(\'mail.send\'); getCases(\'mail.log\');');
 
         self::assertSame(['mail.send'], $parity->getConsumedOperations($this->directory->path));
+    }
+
+    public function testASubclassAddsToTheConsumerMethods(): void
+    {
+        $parity = new readonly class($this->checkout, $this->manifest) extends VectorParity {
+            protected const array CONSUMER_METHODS = [...parent::CONSUMER_METHODS, 'provide'];
+        };
+
+        file_put_contents("{$this->directory->path}/ATest.php", '<?php provide(\'mail.send\'); getCases(\'mail.log\');');
+
+        self::assertSame(['mail.log', 'mail.send'], $parity->getConsumedOperations($this->directory->path));
     }
 
     public function testAMissingTreeIsADefect(): void
