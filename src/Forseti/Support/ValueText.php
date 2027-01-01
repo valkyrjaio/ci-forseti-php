@@ -46,10 +46,13 @@ class ValueText
             return $value;
         }
 
-        if (! array_is_list($value)) {
-            ksort($value, SORT_STRING);
+        if (array_is_list($value)) {
+            return array_map(static::sortKeys(...), $value);
         }
 
-        return array_map(static::sortKeys(...), $value);
+        ksort($value, SORT_STRING);
+
+        // The sort can give the keys of a map the order of a list, and JSON then shows an array as a list.
+        return (object) array_map(static::sortKeys(...), $value);
     }
 }

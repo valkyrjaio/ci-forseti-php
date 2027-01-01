@@ -26,12 +26,13 @@ final class ValueTextTest extends ForsetiTestCase
     public static function provideValues(): array
     {
         return [
-            'null'                 => ['value' => null, 'text' => 'null'],
-            'a number'             => ['value' => 1, 'text' => '1'],
-            'an unescaped text'    => ['value' => "é/\u{2028}", 'text' => "\"é/\u{2028}\""],
-            'an escaped text'      => ['value' => "\"\\\n", 'text' => '"\"\\\\\n"'],
-            'a list in its order'  => ['value' => range(10, 0), 'text' => '[10,9,8,7,6,5,4,3,2,1,0]'],
-            'the keys of each map' => ['value' => ['b' => [['d' => 1, 'c' => 2]], 'B' => 3, '10' => 4, '9' => 5], 'text' => '{"10":4,"9":5,"B":3,"b":[{"c":2,"d":1}]}'],
+            'null'                  => ['value' => null, 'text' => 'null'],
+            'a number'              => ['value' => 1, 'text' => '1'],
+            'an unescaped text'     => ['value' => "é/\u{2028}", 'text' => "\"é/\u{2028}\""],
+            'an escaped text'       => ['value' => "\"\\\n", 'text' => '"\"\\\\\n"'],
+            'a list in its order'   => ['value' => range(10, 0), 'text' => '[10,9,8,7,6,5,4,3,2,1,0]'],
+            'the keys of each map'  => ['value' => ['b' => [['d' => 1, 'c' => 2]], 'B' => 3, '10' => 4, '9' => 5], 'text' => '{"10":4,"9":5,"B":3,"b":[{"c":2,"d":1}]}'],
+            'a map with digit keys' => ['value' => ['1' => 'a', '0' => ['2' => 1, '0' => 2, '1' => 3]], 'text' => '{"0":{"0":2,"1":3,"2":1},"1":"a"}'],
         ];
     }
 
