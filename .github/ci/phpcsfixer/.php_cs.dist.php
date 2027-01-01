@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * This file is part of the Project Template package.
+ * This file is part of the Valkyrja Forseti package.
  *
  * Copyright (c) 2016-present Melech Mizrachi
  *
@@ -22,4 +22,4 @@ $finder = Finder::create()
     ->exclude('vendor')
     ->in(__DIR__ . '/../../../');
 
-return Rules::getConfig($finder, 'Project Template');
+return Rules::getConfig($finder, 'Valkyrja Forseti');

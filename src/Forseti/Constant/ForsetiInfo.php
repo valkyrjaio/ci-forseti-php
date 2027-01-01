@@ -3,23 +3,23 @@
 declare(strict_types=1);
 
 /*
- * This file is part of the Project Template package.
+ * This file is part of the Valkyrja Forseti package.
  *
  * Copyright (c) 2016-present Melech Mizrachi
  *
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-namespace Valkyrja\Template\Constant;
+namespace Valkyrja\Forseti\Constant;
 
-final class TemplateInfo
+final class ForsetiInfo
 {
     /**
      * The package version.
      *
      * @var non-empty-string
      */
-    public const string VERSION = '26.0.124';
+    public const string VERSION = '27.0.0';
 
     /**
      * The package version build datetime.
