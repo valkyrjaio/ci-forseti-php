@@ -32,6 +32,9 @@ use function json_encode;
 use function sys_get_temp_dir;
 
 use const JSON_THROW_ON_ERROR;
+use const JSON_UNESCAPED_LINE_TERMINATORS;
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
 
 readonly class VectorLoader
 {
@@ -110,7 +113,9 @@ readonly class VectorLoader
 
         /** @var mixed $reference */
         $reference = $value['fixture'];
-        $fixture   = is_string($reference) ? $reference : json_encode($reference, JSON_THROW_ON_ERROR);
+        $fixture   = is_string($reference)
+            ? $reference
+            : json_encode($reference, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS);
         $path      = is_string($reference) ? $this->getFixture($component, $reference) : '';
 
         if (! is_file($path)) {

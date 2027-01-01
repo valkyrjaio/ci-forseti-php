@@ -93,12 +93,12 @@ final class VectorLoaderTest extends ForsetiTestCase
 
     public function testAFixtureReferenceWithNoPath(): void
     {
-        $this->directory->write('component/mail/vectors/send.json', ['operation' => 'mail.send', 'cases' => [['id' => 'a', 'input' => ['fixture' => 1], 'expect' => 1]]]);
+        $this->directory->write('component/mail/vectors/send.json', ['operation' => 'mail.send', 'cases' => [['id' => 'a', 'input' => ['fixture' => ['é/a.json']], 'expect' => 1]]]);
 
         $loader = $this->getLoader(['components' => []], new Checkout($this->directory->path));
 
         $this->expectException(VectorDefectException::class);
-        $this->expectExceptionMessage('The fixture `1` of the component `mail` is not a file');
+        $this->expectExceptionMessage('The fixture `["é/a.json"]` of the component `mail` is not a file');
 
         $loader->getCases('mail.send');
     }
