@@ -57,6 +57,21 @@ foreach ($loader->getCases('container.manager.child-container.get-service') as $
 }
 ```
 
+`VectorParity` checks that the checkout is at the pinned revision, with no
+local change. It gives an `Outcome`, and it never throws for a check that does
+not pass:
+
+```php
+use Valkyrja\Forseti\Checkout\Checkout;
+use Valkyrja\Forseti\Manifest\Manifest;
+use Valkyrja\Forseti\Vector\VectorParity;
+
+$parity  = new VectorParity(Checkout::fromEnvironment(), new Manifest(__DIR__ . '/parity.json'));
+$outcome = $parity->pinnedRevision();
+
+// $outcome->status is an OutcomeStatus, and $outcome->message gives the reason
+```
+
 A `VectorDefectException` reports a manifest, a checkout or a vector file that
 is not valid. [`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
 
