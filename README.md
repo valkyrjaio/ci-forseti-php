@@ -65,7 +65,8 @@ it never throws for a check that does not pass:
 - `knownComponents()` and `knownAdapters()`: Forseti has vectors for each
   component and each adapter that `parity.json` declares.
 - `consumers()`: the tests use each operation of a component. It takes the list
-  of the operations that the tests use.
+  of the operations that the tests use, and `getConsumedOperations()` reads that
+  list from the source of the tests.
 
 ```php
 use Valkyrja\Forseti\Checkout\Checkout;
@@ -76,10 +77,26 @@ $parity  = new VectorParity(Checkout::fromEnvironment(), new Manifest(__DIR__ . 
 $outcome = $parity->pinnedRevision();
 
 // $outcome->status is an OutcomeStatus, and $outcome->message gives the reason
+
+$outcome = $parity->consumers('container', $parity->getConsumedOperations(__DIR__ . '/tests'));
+```
+
+Write the operation as a literal string, as the first argument and without its
+name. An operation in a constant or a variable does not count. Where your tests
+load the cases through a method of your own, name that method in
+`CONSUMER_METHODS` in a subclass of `VectorParity`:
+
+```php
+VectorCases::provide('container.manager.child-container.get-service');
+
+readonly class AppVectorParity extends VectorParity
+{
+    protected const array CONSUMER_METHODS = ['provide'];
+}
 ```
 
 A `VectorDefectException` reports a manifest, a checkout or a vector file that
-is not valid. [`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
+is not valid, and a test file that cannot be read. [`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
 
 Versioning and Release Process
 ------------------------------

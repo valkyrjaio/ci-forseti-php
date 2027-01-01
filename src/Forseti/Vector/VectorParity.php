@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Valkyrja\Forseti\Vector;
 
 use Closure;
+use PhpToken;
 use Valkyrja\Forseti\Checkout\Checkout;
 use Valkyrja\Forseti\Manifest\Manifest;
 use Valkyrja\Forseti\Outcome\Data\Outcome;
@@ -21,16 +22,32 @@ use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 use Valkyrja\Forseti\Throwable\Exception\VectorFailureException;
 
 use function array_diff;
+use function array_filter;
+use function array_unique;
+use function array_values;
+use function file_get_contents;
 use function getenv;
 use function implode;
 use function in_array;
+use function is_dir;
 use function rtrim;
+use function scandir;
 use function sort;
+use function str_ends_with;
+use function substr;
 
 use const SORT_STRING;
+use const T_CONSTANT_ENCAPSED_STRING;
 
 readonly class VectorParity
 {
+    /**
+     * The method of the loader and the method of the reporter that take an operation.
+     *
+     * @var list<string>
+     */
+    protected const array CONSUMER_METHODS = ['getCases', 'provideVectors'];
+
     protected VectorLoader $loader;
 
     /**
@@ -102,6 +119,88 @@ readonly class VectorParity
                 rtrim("Gap: parity.json does not declare the component `$component`. $outcome->message")
             );
         });
+    }
+
+    /**
+     * Get the operations that the PHP files of a test tree take from the loader or the reporter, in order.
+     *
+     * @return list<string>
+     */
+    public function getConsumedOperations(string $directory): array
+    {
+        $operations = [];
+
+        foreach ($this->getSourceFiles($directory) as $file) {
+            $source = @file_get_contents($file);
+
+            if ($source === false) {
+                throw new VectorDefectException("Cannot read `$file`: it is not a readable file");
+            }
+
+            $operations = [...$operations, ...$this->getOperationsOfSource($source)];
+        }
+
+        $operations = array_unique($operations);
+
+        sort($operations, SORT_STRING);
+
+        return $operations;
+    }
+
+    /**
+     * Get the path of each PHP file under a directory.
+     *
+     * @return list<string>
+     */
+    protected function getSourceFiles(string $directory): array
+    {
+        $names = @scandir($directory);
+
+        if ($names === false) {
+            throw new VectorDefectException("Cannot read `$directory`: it is not a readable directory");
+        }
+
+        $files = [];
+
+        foreach (array_diff($names, ['.', '..']) as $name) {
+            $path  = "$directory/$name";
+            $files = match (true) {
+                is_dir($path)                => [...$files, ...$this->getSourceFiles($path)],
+                str_ends_with($name, '.php') => [...$files, $path],
+                default                      => $files,
+            };
+        }
+
+        return $files;
+    }
+
+    /**
+     * Get each literal string that is the whole first argument of a call to a consumer method.
+     *
+     * @return list<string>
+     */
+    protected function getOperationsOfSource(string $source): array
+    {
+        $tokens     = array_values(array_filter(
+            PhpToken::tokenize($source),
+            static fn (PhpToken $token): bool => ! $token->isIgnorable()
+        ));
+        $operations = [];
+
+        foreach ($tokens as $index => $token) {
+            if (! $token->is(static::CONSUMER_METHODS) || ($tokens[$index + 1] ?? null)?->text !== '(') {
+                continue;
+            }
+
+            $argument = $tokens[$index + 2] ?? null;
+
+            // A string with an operator behind it is only a part of the operation
+            if ($argument?->is(T_CONSTANT_ENCAPSED_STRING) === true && ($tokens[$index + 3] ?? null)?->is([',', ')']) === true) {
+                $operations[] = substr($argument->text, 1, -1);
+            }
+        }
+
+        return $operations;
     }
 
     /**
