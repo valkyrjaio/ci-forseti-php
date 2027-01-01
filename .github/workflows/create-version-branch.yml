@@ -1,0 +1,24 @@
+name: Create Yearly Release Version Branch
+
+on: workflow_dispatch
+
+run-name: Create new version for upcoming yearly release
+
+jobs:
+  create:
+    uses: valkyrjaio/.github/.github/workflows/_php-create-version-branch.yml@c5a0bd4edba01474c01e513f13510097f505b324
+    secrets:
+      VALKYRJA_GHA_APP_ID: ${{ secrets.VALKYRJA_GHA_APP_ID }}
+      VALKYRJA_GHA_PRIVATE_KEY: ${{ secrets.VALKYRJA_GHA_PRIVATE_KEY }}
+    with:
+      dependencies: |
+        [
+          {"name": "Root Packages",    "command": "root-outdated-check-major-release"},
+          {"name": "PHPArkitect",      "command": "phparkitect-outdated-check-major-release"},
+          {"name": "PHP Code Sniffer", "command": "phpcodesniffer-outdated-check-major-release"},
+          {"name": "PHP CS Fixer",     "command": "phpcsfixer-outdated-check-major-release"},
+          {"name": "PHPStan",          "command": "phpstan-outdated-check-major-release"},
+          {"name": "PHPUnit",          "command": "phpunit-outdated-check-major-release"},
+          {"name": "Psalm",            "command": "psalm-outdated-check-major-release"},
+          {"name": "Rector",           "command": "rector-outdated-check-major-release"}
+        ]

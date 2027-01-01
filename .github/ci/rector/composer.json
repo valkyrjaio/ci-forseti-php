@@ -1,0 +1,14 @@
+{
+  "require"           : {
+    "php" : ">=8.4.27"
+  },
+  "require-dev"       : {
+    "valkyrja/ci-rector" : "^26.3.87"
+  },
+  "scripts"           : {
+    "fix"   : "vendor/bin/rector",
+    "check" : "vendor/bin/rector --dry-run"
+  },
+  "minimum-stability" : "dev",
+  "prefer-stable"     : true
+}
