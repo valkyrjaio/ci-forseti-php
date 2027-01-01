@@ -103,6 +103,32 @@ final class VectorLoaderTest extends ForsetiTestCase
         $loader->getCases('mail.send');
     }
 
+    public function testGetOperationsGivesTheOperationsOfThePortInOrder(): void
+    {
+        foreach (['send-all' => null, 'send' => null, 'smtp' => 'smtp', 'log' => 'log'] as $name => $adapter) {
+            $this->directory->write("component/mail/vectors/$name.json", [
+                'operation' => "mail.$name",
+                'cases'     => [['id' => 'a', 'expect' => 1]],
+            ] + ($adapter === null ? [] : ['adapter' => $adapter]));
+        }
+
+        $loader = $this->getLoader(['components' => ['mail'], 'adapters' => ['mail' => ['smtp']]], new Checkout($this->directory->path));
+
+        self::assertSame(['mail.send', 'mail.send-all', 'mail.smtp'], $loader->getOperations('mail'));
+    }
+
+    public function testGetKnownComponentsGivesOnlyTheEntriesOfTheComponentDirectory(): void
+    {
+        $this->directory->write('vectors/a.json', []);
+        $this->directory->write('component/view/vectors/a.json', []);
+        $this->directory->write('component/mail/vectors/a.json', []);
+        $this->directory->write('component/bare/README.json', []);
+
+        $loader = $this->getLoader(['components' => []], new Checkout($this->directory->path));
+
+        self::assertSame(['mail', 'view'], $loader->getKnownComponents());
+    }
+
     public function testGetFixtureGivesTheSourceOfAFileOrADirectory(): void
     {
         self::assertSame("$this->checkout/component/sample/fixtures/letters", $this->loader->getFixture('sample', 'letters'));

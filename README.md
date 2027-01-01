@@ -57,9 +57,15 @@ foreach ($loader->getCases('container.manager.child-container.get-service') as $
 }
 ```
 
-`VectorParity` checks that the checkout is at the pinned revision, with no
-local change. It gives an `Outcome`, and it never throws for a check that does
-not pass:
+`VectorParity` checks the repository itself. Each check gives an `Outcome`, and
+it never throws for a check that does not pass:
+
+- `pinnedRevision()`: the checkout is at the pinned revision, with no local
+  change.
+- `knownComponents()` and `knownAdapters()`: Forseti has vectors for each
+  component and each adapter that `parity.json` declares.
+- `consumers()`: the tests use each operation of a component. It takes the list
+  of the operations that the tests use.
 
 ```php
 use Valkyrja\Forseti\Checkout\Checkout;

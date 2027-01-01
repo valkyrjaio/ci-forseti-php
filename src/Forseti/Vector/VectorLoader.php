@@ -19,17 +19,29 @@ use Valkyrja\Forseti\Support\TemporaryCopy;
 use Valkyrja\Forseti\Support\ValueText;
 use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 use Valkyrja\Forseti\Vector\Data\VectorCase;
+use Valkyrja\Forseti\Vector\Data\VectorFile;
 use Valkyrja\Forseti\Vector\Factory\VectorFileFactory;
 
+use function array_diff;
+use function array_filter;
 use function array_keys;
 use function array_map;
+use function array_values;
 use function explode;
 use function file_exists;
 use function in_array;
 use function is_array;
+use function is_dir;
 use function is_file;
 use function is_string;
+use function scandir;
+use function sort;
+use function str_ends_with;
+use function strlen;
+use function substr;
 use function sys_get_temp_dir;
+
+use const SORT_STRING;
 
 readonly class VectorLoader
 {
@@ -47,8 +59,7 @@ readonly class VectorLoader
     public function getCases(string $operation): array
     {
         $component = explode('.', $operation)[0];
-        $declared  = in_array($component, $this->manifest->getDeclaredComponents(), true);
-        $file      = VectorFileFactory::fromMap($operation, JsonFile::readMap($this->getVectorPath($operation)), $declared);
+        $file      = $this->getFile($operation);
 
         $this->validateAdapter($operation, $component, $file->adapter);
 
@@ -70,6 +81,122 @@ readonly class VectorLoader
         }
 
         return $path;
+    }
+
+    /**
+     * Get each component that has a `vectors/` directory, in order.
+     *
+     * @return list<string>
+     */
+    public function getKnownComponents(): array
+    {
+        $directory = "{$this->checkout->path}/component";
+
+        return array_values(array_filter(
+            $this->getNames($directory),
+            static fn (string $name): bool => is_dir("$directory/$name/vectors")
+        ));
+    }
+
+    /**
+     * Get each declared adapter that no vector file of its component names, as `component.name`, in order.
+     *
+     * @return list<string>
+     */
+    public function getUnknownAdapters(): array
+    {
+        $known   = $this->getKnownComponents();
+        $unknown = [];
+
+        foreach ($this->manifest->getComponentsWithAdapters() as $component) {
+            $adapters = in_array($component, $known, true) ? $this->getAdapters($component) : [];
+
+            foreach (array_diff($this->manifest->getDeclaredAdapters($component), $adapters) as $adapter) {
+                $unknown[] = "$component.$adapter";
+            }
+        }
+
+        sort($unknown, SORT_STRING);
+
+        return $unknown;
+    }
+
+    /**
+     * Get the operations of one component that the port consumes, in order.
+     *
+     * @return list<string>
+     */
+    public function getOperations(string $component): array
+    {
+        $declared = [null, ...$this->manifest->getDeclaredAdapters($component)];
+
+        return array_values(array_filter(
+            $this->getAllOperations($component),
+            fn (string $operation): bool => in_array($this->getFile($operation)->adapter, $declared, true)
+        ));
+    }
+
+    /**
+     * Get each adapter that a vector file of a component names, and null for a file that names none.
+     *
+     * @return list<string|null>
+     */
+    protected function getAdapters(string $component): array
+    {
+        return array_map(
+            fn (string $operation): string|null => $this->getFile($operation)->adapter,
+            $this->getAllOperations($component)
+        );
+    }
+
+    /**
+     * Get the operation of each vector file of a component, in order.
+     *
+     * @return list<string>
+     */
+    protected function getAllOperations(string $component): array
+    {
+        $files = array_filter(
+            $this->getNames("{$this->checkout->path}/component/$component/vectors"),
+            static fn (string $name): bool => str_ends_with($name, '.json')
+        );
+
+        $operations = array_map(
+            static fn (string $name): string => "$component." . substr($name, 0, -strlen('.json')),
+            $files
+        );
+
+        // The extension changes the order of `all.json` and `all-by.json`
+        sort($operations, SORT_STRING);
+
+        return $operations;
+    }
+
+    /**
+     * Get the name of each entry of a directory, in order.
+     *
+     * @return list<string>
+     */
+    protected function getNames(string $directory): array
+    {
+        $names = @scandir($directory);
+
+        if ($names === false) {
+            throw new VectorDefectException("Cannot read `$directory`: it is not a readable directory");
+        }
+
+        $names = array_diff($names, ['.', '..']);
+
+        sort($names, SORT_STRING);
+
+        return $names;
+    }
+
+    protected function getFile(string $operation): VectorFile
+    {
+        $declared = in_array(explode('.', $operation)[0], $this->manifest->getDeclaredComponents(), true);
+
+        return VectorFileFactory::fromMap($operation, JsonFile::readMap($this->getVectorPath($operation)), $declared);
     }
 
     protected function getVectorPath(string $operation): string
