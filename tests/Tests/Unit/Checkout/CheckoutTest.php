@@ -46,7 +46,7 @@ final class CheckoutTest extends ForsetiTestCase
             $repository->initialize();
             $revision = $repository->commit();
             // Git reads its configuration from the home directory, and a broken one stops it.
-            $variables = ['VALKYRJA_VECTORS_PATH' => $repository->root, 'HOME' => $repository->directory->path];
+            $variables = ['VALKYRJA_VECTORS_PATH' => $repository->root] + $repository->getEnvironment();
 
             self::assertSame($revision, Checkout::fromEnvironment($variables)->getRevision());
 
@@ -69,6 +69,7 @@ final class CheckoutTest extends ForsetiTestCase
 
             unlink("$vectors/greeter.greet.json");
             rename("$vectors/greeter.read.json", "$repository->root/component/é b.json");
+            $repository->stage();
             file_put_contents("$repository->root/A.md", '');
 
             self::assertSame(
@@ -78,7 +79,7 @@ final class CheckoutTest extends ForsetiTestCase
                     'component/sample/vectors/greeter.read.json',
                     'component/é b.json',
                 ],
-                new Checkout($repository->root)->getChanges()
+                new Checkout($repository->root, $repository->getEnvironment())->getChanges()
             );
         } finally {
             $repository->directory->remove();

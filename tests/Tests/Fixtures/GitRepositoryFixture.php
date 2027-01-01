@@ -47,12 +47,27 @@ final readonly class GitRepositoryFixture
         $this->git('init', '--quiet');
     }
 
+    public function stage(): void
+    {
+        $this->git('add', '--all');
+    }
+
+    /**
+     * Get an environment with which git reads no configuration of the user.
+     *
+     * @return array<string, string>
+     */
+    public function getEnvironment(): array
+    {
+        return ['PATH' => (string) getenv('PATH'), 'HOME' => $this->directory->path];
+    }
+
     /**
      * Commit every file, and get the revision.
      */
     public function commit(string $message = 'Add the vectors'): string
     {
-        $this->git('add', '--all');
+        $this->stage();
         $this->git('-c', 'user.name=Forseti', '-c', 'user.email=forseti@example.com', 'commit', '--quiet', '--allow-empty', '-m', $message);
 
         return $this->git('rev-parse', 'HEAD');

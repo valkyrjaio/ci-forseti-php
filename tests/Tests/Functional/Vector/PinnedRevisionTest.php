@@ -23,7 +23,6 @@ use Valkyrja\Forseti\Tests\Fixtures\HarnessVectorFixture;
 use Valkyrja\Forseti\Vector\VectorParity;
 
 use function file_put_contents;
-use function getenv;
 use function str_repeat;
 
 final class PinnedRevisionTest extends ForsetiTestCase
@@ -79,17 +78,18 @@ final class PinnedRevisionTest extends ForsetiTestCase
      */
     private function build(string $state): array
     {
-        $repository = $this->createRepository($state === 'inside-another-repository' ? 'copy' : '.');
-        $root       = $repository->root;
+        $repository  = $this->createRepository($state === 'inside-another-repository' ? 'copy' : '.');
+        $root        = $repository->root;
+        $environment = $repository->getEnvironment();
 
         if ($state === 'plain-copy') {
-            return [new Checkout($root), str_repeat('a', 40)];
+            return [new Checkout($root, $environment), str_repeat('a', 40)];
         }
 
         $repository->initialize();
 
         if ($state === 'no-commit') {
-            return [new Checkout($root), str_repeat('a', 40)];
+            return [new Checkout($root, $environment), str_repeat('a', 40)];
         }
 
         $pin = $repository->commit();
@@ -110,10 +110,10 @@ final class PinnedRevisionTest extends ForsetiTestCase
 
         return [
             match ($state) {
-                'inside-another-repository'             => new Checkout("$root/copy"),
-                'git-variable-names-another-repository' => new Checkout($root, ['GIT_DIR' => $this->createOtherRepository()] + getenv()),
-                'through-a-symbolic-link'               => new Checkout($repository->link()),
-                default                                 => new Checkout($root),
+                'inside-another-repository'             => new Checkout("$root/copy", $environment),
+                'git-variable-names-another-repository' => new Checkout($root, ['GIT_DIR' => $this->createOtherRepository()] + $environment),
+                'through-a-symbolic-link'               => new Checkout($repository->link(), $environment),
+                default                                 => new Checkout($root, $environment),
             },
             $pin,
         ];
