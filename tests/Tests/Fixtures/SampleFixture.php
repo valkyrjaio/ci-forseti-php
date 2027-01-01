@@ -54,7 +54,7 @@ final class SampleFixture
     {
         return new VectorRunner(
             $trees,
-            static fn (Throwable $throwable): array => [(string) preg_replace('/^.*\\\\|Fixture$/', '', get_debug_type($throwable))]
+            static fn (Throwable $throwable): array => [(string) preg_replace('/(?:^.*\\\\)|(?:Fixture$)/', '', get_debug_type($throwable))]
         );
     }
 

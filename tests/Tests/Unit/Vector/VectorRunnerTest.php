@@ -29,6 +29,8 @@ use Valkyrja\Forseti\Vector\VectorRunner;
 
 final class VectorRunnerTest extends ForsetiTestCase
 {
+    private const string SOURCE = __DIR__ . '/../../Fixtures/Source';
+
     /**
      * @return array<string, array{names: (Closure(Throwable): list<string>)|null, throwable: Throwable, throws: string|null, status: OutcomeStatus, message: string}>
      */
@@ -58,7 +60,7 @@ final class VectorRunnerTest extends ForsetiTestCase
         OutcomeStatus $status,
         string $message
     ): void {
-        $runner  = new VectorRunner(new CodeTrees(__DIR__ . '/../../Fixtures/Source', [__DIR__]), $names);
+        $runner  = new VectorRunner(new CodeTrees(self::SOURCE, [__DIR__]), $names);
         $case    = new VectorCase('a', 'sample', null, null, $throws, false, null, Comparison::EXACT, true);
         $outcome = $runner->check($case, static fn (): never => throw $throwable);
 
@@ -75,7 +77,7 @@ final class VectorRunnerTest extends ForsetiTestCase
 
     public function testACaughtSameStepKeepsNull(): void
     {
-        $runner  = new VectorRunner(new CodeTrees(__DIR__ . '/../../Fixtures/Source', [__DIR__]));
+        $runner  = new VectorRunner(new CodeTrees(self::SOURCE, [__DIR__]));
         $results = $runner->runSteps(
             [['call' => 'a'], ['call' => 'same', 'args' => [0, 0], 'catches' => true]],
             static fn (): int => 1
@@ -86,7 +88,7 @@ final class VectorRunnerTest extends ForsetiTestCase
 
     public function testANestedStepDoesNotCatchADefect(): void
     {
-        $runner = new VectorRunner(new CodeTrees(__DIR__ . '/../../Fixtures/Source', [__DIR__]));
+        $runner = new VectorRunner(new CodeTrees(self::SOURCE, [__DIR__]));
 
         $this->expectException(VectorDefectException::class);
         $this->expectExceptionMessage('The test maps no call `a`');
@@ -95,5 +97,15 @@ final class VectorRunnerTest extends ForsetiTestCase
             [['call' => 'a', 'catches' => true]],
             static fn (): never => throw new VectorDefectException('The test maps no call `a`')
         );
+    }
+
+    public function testASameStepNamesTwoEarlierSteps(): void
+    {
+        $runner = new VectorRunner(new CodeTrees(self::SOURCE, [__DIR__]));
+
+        $this->expectException(VectorDefectException::class);
+        $this->expectExceptionMessage('The test reads an integer, and the vector holds null');
+
+        $runner->runSteps([['call' => 'a'], ['call' => 'same', 'args' => [0]]], static fn (): int => 1);
     }
 }
