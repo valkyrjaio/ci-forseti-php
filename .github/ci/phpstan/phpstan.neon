@@ -15,3 +15,7 @@ parameters:
             identifier: class.notFound
             message: '#PHPUnit\\Framework\\AssertionFailedError#'
             path: ../../../src/Forseti/Vector/VectorRunner.php
+        # Only tests use the trait, and PHPStan reads only the source
+        -
+            identifier: trait.unused
+            path: ../../../src/Forseti/Vector/Trait/*
