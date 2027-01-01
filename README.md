@@ -26,6 +26,40 @@ Installation
 composer require --dev valkyrja/ci-forseti
 ```
 
+Usage
+-----
+
+A repository that runs the vectors has a `parity.json` at its root. The file
+pins a revision of Forseti, and it declares the components that must pass:
+
+```json
+{
+  "vectors": "0123456789abcdef0123456789abcdef01234567",
+  "components": ["container"]
+}
+```
+
+`VALKYRJA_VECTORS_PATH` names a checkout of Forseti at that revision. The
+package reads the checkout, and it never downloads one.
+
+`VectorLoader` gives the cases of one operation. Each fixture that an input
+names becomes the path of a copy, so a test can change the file:
+
+```php
+use Valkyrja\Forseti\Checkout\Checkout;
+use Valkyrja\Forseti\Manifest\Manifest;
+use Valkyrja\Forseti\Vector\VectorLoader;
+
+$loader = new VectorLoader(Checkout::fromEnvironment(), new Manifest(__DIR__ . '/parity.json'));
+
+foreach ($loader->getCases('container.manager.child-container.get-service') as $case) {
+    // $case->input, and one of $case->expect, $case->throws and $case->fails
+}
+```
+
+A `VectorDefectException` reports a manifest, a checkout or a vector file that
+is not valid. [`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
+
 Versioning and Release Process
 ------------------------------
 
@@ -57,6 +91,7 @@ This package is open-source software licensed under the
 [MIT license][MIT license url]. See [`LICENSE.md`](./LICENSE.md).
 
 [forseti url]: https://github.com/valkyrjaio/forseti
+[harness url]: https://github.com/valkyrjaio/architecture/blob/master/convention/TEST_VECTOR_HARNESS.md
 [vocabulary url]: https://github.com/valkyrjaio/.github/blob/26.x/VOCABULARY.md
 [contributing url]: https://github.com/valkyrjaio/.github/blob/26.x/CONTRIBUTING.md
 [security vulnerabilities url]: https://github.com/valkyrjaio/.github/blob/26.x/SECURITY.md
