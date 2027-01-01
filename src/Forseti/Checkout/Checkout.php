@@ -96,7 +96,7 @@ readonly class Checkout
      */
     public function getChanges(): array
     {
-        [$code, $status] = $this->runGit(['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all']);
+        [$code, $status] = $this->runGit(['--no-optional-locks', 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all']);
 
         if ($code !== 0) {
             throw new VectorFailureException('Git cannot read the changes of the Forseti checkout');
