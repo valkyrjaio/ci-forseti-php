@@ -119,6 +119,52 @@ $outcome = $runner->check($case, static fn (mixed $input): array => $runner->run
 A third argument turns the raw result of a step into neutral data.
 `runNestedSteps()` runs the steps that an argument of a call holds.
 
+`VectorReporter` is a trait for a test case of PHPUnit. `provideVectors()` gives
+the rows of a data provider, and `assertVector()` runs one case:
+
+```php
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Valkyrja\Forseti\Checkout\Checkout;
+use Valkyrja\Forseti\Manifest\Manifest;
+use Valkyrja\Forseti\Vector\CodeTrees;
+use Valkyrja\Forseti\Vector\Data\VectorCase;
+use Valkyrja\Forseti\Vector\Trait\VectorReporter;
+use Valkyrja\Forseti\Vector\VectorInput;
+use Valkyrja\Forseti\Vector\VectorLoader;
+use Valkyrja\Forseti\Vector\VectorRunner;
+
+final class GreeterTest extends TestCase
+{
+    use VectorReporter;
+
+    public static function provideGreetings(): array
+    {
+        return self::provideVectors('sample.greeter.greet');
+    }
+
+    #[DataProvider('provideGreetings')]
+    public function testGreet(VectorCase $case): void
+    {
+        self::assertVector($case, static fn (mixed $input): mixed => greet(VectorInput::string($input)));
+    }
+
+    protected static function getVectorLoader(): VectorLoader
+    {
+        return new VectorLoader(Checkout::fromEnvironment(), new Manifest(__DIR__ . '/../parity.json'));
+    }
+
+    protected static function getVectorRunner(): VectorRunner
+    {
+        return new VectorRunner(new CodeTrees(__DIR__ . '/../src', [__DIR__]));
+    }
+}
+```
+
+Name the parameter of the test `$case`, because each row has that key. A gap
+and a skip mark the test as incomplete. A failure and a defect fail it.
+`assertOutcome()` reports an outcome of `VectorParity` in the same way.
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 
