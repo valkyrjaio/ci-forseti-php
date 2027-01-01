@@ -103,6 +103,17 @@ final class ConsumedOperationsTest extends ForsetiTestCase
         self::assertSame(['mail.send', 'mail.send-all'], $this->parity->getConsumedOperations($path));
     }
 
+    public function testASubclassNamesItsOwnConsumerMethods(): void
+    {
+        $parity = new readonly class(new Checkout(HarnessVectorFixture::getPath('checkouts/valid')), new Manifest(HarnessVectorFixture::getPath('manifests/declared.json'))) extends VectorParity {
+            protected const array CONSUMER_METHODS = ['provide'];
+        };
+
+        file_put_contents("{$this->directory->path}/ATest.php", '<?php provide(\'mail.send\'); getCases(\'mail.log\');');
+
+        self::assertSame(['mail.send'], $parity->getConsumedOperations($this->directory->path));
+    }
+
     public function testAMissingTreeIsADefect(): void
     {
         $this->expectException(VectorDefectException::class);
