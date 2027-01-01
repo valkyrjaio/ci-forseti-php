@@ -20,6 +20,7 @@ use function array_diff_key;
 use function array_is_list;
 use function array_key_exists;
 use function array_key_first;
+use function array_keys;
 use function is_array;
 use function is_string;
 use function preg_match;
@@ -66,6 +67,16 @@ class Manifest
     public function getDeclaredAdapters(string $component): array
     {
         return $this->getData()['adapters'][$component] ?? [];
+    }
+
+    /**
+     * Get the components for which the manifest declares adapters.
+     *
+     * @return list<string>
+     */
+    public function getComponentsWithAdapters(): array
+    {
+        return array_keys($this->getData()['adapters']);
     }
 
     /**
