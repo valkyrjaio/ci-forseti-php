@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Valkyrja\Forseti\Vector;
 
 use Closure;
+use PHPUnit\Framework\AssertionFailedError;
 use ReflectionClass;
 use Throwable;
 use Valkyrja\Forseti\Outcome\Data\Outcome;
@@ -26,8 +27,6 @@ use Valkyrja\Forseti\Vector\Data\VectorCase;
 use Valkyrja\Forseti\Vector\Enum\Comparison;
 
 use function array_is_list;
-use function array_values;
-use function class_parents;
 use function get_debug_type;
 use function in_array;
 use function is_array;
@@ -180,12 +179,7 @@ readonly class VectorRunner
      */
     protected function isAssertionError(Throwable $throwable): bool
     {
-        // The name is a text, because the runner requires no test framework
-        return in_array(
-            'PHPUnit\Framework\AssertionFailedError',
-            [$throwable::class, ...array_values((array) class_parents($throwable))],
-            true
-        );
+        return $throwable instanceof AssertionFailedError;
     }
 
     /**
