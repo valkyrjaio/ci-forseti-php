@@ -22,10 +22,9 @@ use Valkyrja\Forseti\Tests\Fixtures\TemporaryDirectoryFixture;
 use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 use Valkyrja\Forseti\Vector\VectorParity;
 
-use function chmod;
 use function file_put_contents;
-use function is_readable;
 use function mkdir;
+use function symlink;
 
 final class ConsumedOperationsTest extends ForsetiTestCase
 {
@@ -126,12 +125,8 @@ final class ConsumedOperationsTest extends ForsetiTestCase
     {
         $file = "{$this->directory->path}/ATest.php";
 
-        file_put_contents($file, '<?php');
-        chmod($file, 0);
-
-        if (is_readable($file)) {
-            self::markTestSkipped('This user can read each file');
-        }
+        // No user can read a link to a file that does not exist, and root can read each other file
+        symlink("{$this->directory->path}/absent", $file);
 
         $this->expectException(VectorDefectException::class);
         $this->expectExceptionMessage("Cannot read `$file`: it is not a readable file");
