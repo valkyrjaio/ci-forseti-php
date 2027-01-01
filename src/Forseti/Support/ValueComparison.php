@@ -89,6 +89,8 @@ class ValueComparison
     /**
      * Check that a list holds each expected element as often as the expected list does.
      *
+     * Each expected element takes the first equal one, so a projection marks each list inside a marked list, or none.
+     *
      * @param list<mixed> $actual
      */
     protected static function isEqualInAnyOrder(mixed $expected, array $actual): bool
