@@ -20,6 +20,7 @@ use Valkyrja\Forseti\Outcome\Enum\OutcomeStatus;
 use Valkyrja\Forseti\Tests\Abstract\ForsetiTestCase;
 use Valkyrja\Forseti\Tests\Fixtures\Source\SampleErrorFixture;
 use Valkyrja\Forseti\Tests\Fixtures\Source\SampleFirstExceptionFixture;
+use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 use Valkyrja\Forseti\Vector\CodeTrees;
 use Valkyrja\Forseti\Vector\Data\AnyOrderList;
 use Valkyrja\Forseti\Vector\Data\VectorCase;
@@ -70,5 +71,29 @@ final class VectorRunnerTest extends ForsetiTestCase
         self::assertInstanceOf(AnyOrderList::class, VectorRunner::anyOrder([1, 2]));
         self::assertSame(['a' => 1], VectorRunner::anyOrder(['a' => 1]));
         self::assertNull(VectorRunner::anyOrder(null));
+    }
+
+    public function testACaughtSameStepKeepsNull(): void
+    {
+        $runner  = new VectorRunner(new CodeTrees(__DIR__ . '/../../Fixtures/Source', [__DIR__]));
+        $results = $runner->runSteps(
+            [['call' => 'a'], ['call' => 'same', 'args' => [0, 0], 'catches' => true]],
+            static fn (): int => 1
+        );
+
+        self::assertSame([1, null], $results);
+    }
+
+    public function testANestedStepDoesNotCatchADefect(): void
+    {
+        $runner = new VectorRunner(new CodeTrees(__DIR__ . '/../../Fixtures/Source', [__DIR__]));
+
+        $this->expectException(VectorDefectException::class);
+        $this->expectExceptionMessage('The test maps no call `a`');
+
+        $runner->runNestedSteps(
+            [['call' => 'a', 'catches' => true]],
+            static fn (): never => throw new VectorDefectException('The test maps no call `a`')
+        );
     }
 }

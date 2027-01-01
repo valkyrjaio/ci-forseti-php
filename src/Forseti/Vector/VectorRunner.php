@@ -24,9 +24,13 @@ use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 use Valkyrja\Forseti\Throwable\Exception\VectorFailureException;
 use Valkyrja\Forseti\Vector\Data\AnyOrderList;
 use Valkyrja\Forseti\Vector\Data\VectorCase;
+use Valkyrja\Forseti\Vector\Data\VectorStep;
 use Valkyrja\Forseti\Vector\Enum\Comparison;
+use Valkyrja\Forseti\Vector\Factory\VectorStepFactory;
 
 use function array_is_list;
+use function array_key_exists;
+use function count;
 use function get_debug_type;
 use function in_array;
 use function is_array;
@@ -84,6 +88,111 @@ readonly class VectorRunner
     }
 
     /**
+     * Run the steps of an input in order, and get the result of each step.
+     *
+     * @param mixed                                    $steps   The `steps` of the input
+     * @param Closure(VectorStep): mixed               $call    Runs one step, and gives its raw result
+     * @param (Closure(VectorStep, mixed): mixed)|null $project Turns a raw result into neutral data
+     *
+     * @return list<mixed>
+     */
+    public function runSteps(mixed $steps, Closure $call, Closure|null $project = null): array
+    {
+        $steps   = VectorStepFactory::fromInput($steps, 'parent');
+        $last    = count($steps) - 1;
+        $raw     = [];
+        $results = [];
+
+        foreach ($steps as $index => $step) {
+            try {
+                $raw     = [...$raw, $this->runStep($step, $raw, $call)];
+                $results = [...$results, $this->projectStep($step, $raw[$index], $project)];
+            } catch (Throwable $throwable) {
+                if ($step->catches && ! $this->isFinal($throwable)) {
+                    $raw[]     = null;
+                    $results[] = $this->getName($throwable);
+
+                    continue;
+                }
+
+                if ($index === $last || $this->isFinal($throwable)) {
+                    throw $throwable;
+                }
+
+                throw new VectorFailureException(
+                    "Step $index `$step->call` threw before the last step: " . $this->describe($throwable),
+                    previous: $throwable
+                );
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * Run a list of steps inside a call, such as the steps of a factory.
+     *
+     * @param mixed                      $steps The list of steps
+     * @param Closure(VectorStep): mixed $call  Runs one step. A step that names no object has no `on`
+     */
+    public function runNestedSteps(mixed $steps, Closure $call): void
+    {
+        $raw = [];
+
+        foreach (VectorStepFactory::fromInput($steps, null) as $step) {
+            try {
+                $raw = [...$raw, $this->runStep($step, $raw, $call)];
+            } catch (Throwable $throwable) {
+                if (! $step->catches || $this->isFinal($throwable)) {
+                    throw $throwable;
+                }
+
+                $raw[] = null;
+            }
+        }
+    }
+
+    /**
+     * Run one step, and get its raw result.
+     *
+     * @param list<mixed>                $raw  The raw result of each earlier step
+     * @param Closure(VectorStep): mixed $call
+     */
+    protected function runStep(VectorStep $step, array $raw, Closure $call): mixed
+    {
+        /** @var mixed $result */
+        $result = $step->call === 'same'
+            ? $this->getEarlierResult($step, 0, $raw) === $this->getEarlierResult($step, 1, $raw)
+            : $call($step);
+
+        return $step->catches ? null : $result;
+    }
+
+    /**
+     * @param (Closure(VectorStep, mixed): mixed)|null $project
+     */
+    protected function projectStep(VectorStep $step, mixed $result, Closure|null $project): mixed
+    {
+        return $project === null || $step->catches || $step->call === 'same' ? $result : $project($step, $result);
+    }
+
+    /**
+     * Get the raw result of the earlier step that an argument of `same` names.
+     *
+     * @param list<mixed> $raw
+     */
+    protected function getEarlierResult(VectorStep $step, int $argument, array $raw): mixed
+    {
+        $index = VectorInput::integer($step->args[$argument] ?? null);
+
+        if (! array_key_exists($index, $raw)) {
+            throw new VectorDefectException("The step `same` names the step $index, which did not run yet");
+        }
+
+        return $raw[$index];
+    }
+
+    /**
      * @param Closure(mixed): mixed $consumer
      */
     protected function getOutcome(VectorCase $case, Closure $consumer): Outcome
@@ -129,7 +238,7 @@ readonly class VectorRunner
             );
         }
 
-        $failure = $this->getCause($throwable, static fn (Throwable $cause): bool => $cause instanceof VectorFailureException);
+        $failure = $this->getFailureOfThrowable($throwable);
 
         if ($failure !== null) {
             return $this->getFailure($failure->getMessage());
@@ -183,6 +292,22 @@ readonly class VectorRunner
     }
 
     /**
+     * Get the failure that a throwable carries, which satisfies no case.
+     */
+    protected function getFailureOfThrowable(Throwable $throwable): Throwable|null
+    {
+        return $this->getCause($throwable, static fn (Throwable $cause): bool => $cause instanceof VectorFailureException);
+    }
+
+    /**
+     * Check whether a throwable leaves the steps unchanged, because it is no result of the operation.
+     */
+    protected function isFinal(Throwable $throwable): bool
+    {
+        return $this->getDefect($throwable) !== null || $this->getFailureOfThrowable($throwable) !== null;
+    }
+
+    /**
      * Get the first throwable in a chain that a check accepts.
      *
      * @param Closure(Throwable): bool $accepts
@@ -203,9 +328,15 @@ readonly class VectorRunner
      */
     protected function describe(Throwable $throwable): string
     {
-        $name = $this->getNames($throwable)[0] ?? $this->getClassName($throwable);
+        return '`' . $this->getName($throwable) . '`: ' . $throwable->getMessage();
+    }
 
-        return "`$name`: " . $throwable->getMessage();
+    /**
+     * Get the outermost shared name of a throwable, or its class name where it has none.
+     */
+    protected function getName(Throwable $throwable): string
+    {
+        return $this->getNames($throwable)[0] ?? $this->getClassName($throwable);
     }
 
     /**

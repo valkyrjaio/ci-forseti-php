@@ -15,27 +15,22 @@ namespace Valkyrja\Forseti\Tests\Functional\Vector;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
-use Throwable;
 use Valkyrja\Forseti\Tests\Abstract\ForsetiTestCase;
 use Valkyrja\Forseti\Tests\Fixtures\DoubleExceptionFixture;
 use Valkyrja\Forseti\Tests\Fixtures\HarnessVectorFixture;
+use Valkyrja\Forseti\Tests\Fixtures\SampleFixture;
 use Valkyrja\Forseti\Tests\Fixtures\Source\SampleErrorFixture;
 use Valkyrja\Forseti\Tests\Fixtures\Source\SampleFirstExceptionFixture;
-use Valkyrja\Forseti\Tests\Fixtures\Source\SampleSecondExceptionFixture;
 use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 use Valkyrja\Forseti\Throwable\Exception\VectorFailureException;
 use Valkyrja\Forseti\Vector\CodeTrees;
-use Valkyrja\Forseti\Vector\Data\VectorCase;
-use Valkyrja\Forseti\Vector\Enum\Comparison;
 use Valkyrja\Forseti\Vector\VectorRunner;
 
 use function array_filter;
 use function array_key_first;
-use function basename;
 use function dirname;
 use function is_int;
 use function is_string;
-use function str_replace;
 
 final class RunCaseTest extends ForsetiTestCase
 {
@@ -57,23 +52,11 @@ final class RunCaseTest extends ForsetiTestCase
     #[DataProvider('provideCases')]
     public function testVector(array $input, array $expect): void
     {
-        $case = new VectorCase(
-            id: 'sample-case',
-            component: 'sample',
-            input: $input['case']['input'] ?? null,
-            expect: $input['case']['expect'] ?? null,
-            throws: $input['case']['throws'] ?? null,
-            fails: $input['case']['fails'] ?? false,
-            message: $input['case']['message'] ?? null,
-            compare: Comparison::from($input['compare'] ?? 'exact'),
-            declared: $input['declared'],
+        $runner  = SampleFixture::getRunner($this->getTrees($input['trees'] ?? 'two'));
+        $outcome = $runner->check(
+            SampleFixture::getCase($input),
+            fn (mixed $value): mixed => $this->consume($input['consumer'], $value)
         );
-        $runner = new VectorRunner(
-            $this->getTrees($input['trees'] ?? 'two'),
-            static fn (Throwable $throwable): array => [str_replace('Fixture', '', basename(str_replace('\\', '/', $throwable::class)))]
-        );
-
-        $outcome = $runner->check($case, fn (mixed $value): mixed => $this->consume($input['consumer'], $value));
 
         self::assertSame($expect['status'], $outcome->status->value, $outcome->message);
 
@@ -114,7 +97,7 @@ final class RunCaseTest extends ForsetiTestCase
             'returnsAnyOrder'    => VectorRunner::anyOrder($value),
             'returnsAnyOrderIn'  => ['list' => VectorRunner::anyOrder($value)],
             'returnsObject'      => (object) ['value' => $value],
-            'throws'             => throw $this->getSample($text, is_string($message) ? $message : ''),
+            'throws'             => throw SampleFixture::getThrowable($text, is_string($message) ? $message : ''),
             'throwsDouble'       => throw new DoubleExceptionFixture(),
             'nativeErrorIn'      => throw $this->getNativeError($text),
             'assertionFails'     => self::fail('The assertion failed'),
@@ -126,15 +109,6 @@ final class RunCaseTest extends ForsetiTestCase
                 previous: new VectorFailureException("This port does not implement the operation: $text")
             ),
             default              => throw new LogicException("Unknown consumer `$key`"),
-        };
-    }
-
-    private function getSample(string $name, string $message): SampleFirstExceptionFixture|SampleSecondExceptionFixture
-    {
-        return match ($name) {
-            'SampleFirstException'  => new SampleFirstExceptionFixture($message),
-            'SampleSecondException' => new SampleSecondExceptionFixture($message),
-            default                 => throw new LogicException("Unknown throwable `$name`"),
         };
     }
 

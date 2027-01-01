@@ -97,6 +97,28 @@ each argument the right type.
 - The second argument of the constructor gives the shared names of a throwable,
   where they are not the class name.
 
+`runSteps()` runs the steps of an input and gives the result of each one. Your
+closure maps each call to your code, and a call that it does not know is a
+defect of the test:
+
+```php
+use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
+use Valkyrja\Forseti\Vector\Data\VectorStep;
+
+$counter = new Counter();
+$outcome = $runner->check($case, static fn (mixed $input): array => $runner->runSteps(
+    VectorInput::map($input)['steps'] ?? null,
+    static fn (VectorStep $step): mixed => match ($step->call) {
+        'add'   => $counter->add(VectorInput::integer($step->args[0] ?? null)),
+        'total' => $counter->getTotal(),
+        default => throw new VectorDefectException("The test maps no call `$step->call`"),
+    }
+));
+```
+
+A third argument turns the raw result of a step into neutral data.
+`runNestedSteps()` runs the steps that an argument of a call holds.
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 
