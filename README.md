@@ -85,7 +85,8 @@ Write the operation as a literal string, as the first argument and without its
 name. An operation in a constant or a variable does not count. Where your tests
 load the cases through a method of your own, name that method in
 `CONSUMER_METHODS` in a subclass of `VectorParity`. The list replaces the default
-one, so also name `getCases` where your tests call it:
+one, which holds `getCases` and `provideVectors`. Name each of those that your
+tests call too:
 
 ```php
 VectorCases::provide('container.manager.child-container.get-service');
