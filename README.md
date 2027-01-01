@@ -57,6 +57,20 @@ foreach ($loader->getCases('container.manager.child-container.get-service') as $
 }
 ```
 
+`VectorInput` reads each value of an input as the type that the test needs. A
+value of another type is a defect of the test, so a vector that changes its
+shape never passes by accident:
+
+```php
+use Valkyrja\Forseti\Vector\VectorInput;
+
+$input = VectorInput::map($case->input);
+
+$path   = VectorInput::string($input['path'] ?? null);
+$length = VectorInput::optional($input['length'] ?? null, VectorInput::integer(...));
+$mode   = VectorInput::name($input['mode'] ?? null, ['READ' => Mode::READ, 'WRITE' => Mode::WRITE]);
+```
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 
