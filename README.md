@@ -4,9 +4,8 @@
 
 # Valkyrja Forseti (PHP)
 
-The PHP harness for the test vectors of
-[`valkyrjaio/forseti`][forseti url]. A vector states one behavior of Valkyrja as
-data, and every language port runs the same vectors.
+The PHP harness for the test vectors of Valkyrja. A vector states one behavior of
+Valkyrja as data, and every language port runs the same vectors.
 
 <p>
     <a href="https://packagist.org/packages/valkyrja/ci-forseti"><img src="https://poser.pugx.org/valkyrja/ci-forseti/v" alt="Latest Stable Version"></a>
@@ -55,7 +54,6 @@ License
 This package is open-source software licensed under the
 [MIT license][MIT license url]. See [`LICENSE.md`](./LICENSE.md).
 
-[forseti url]: https://github.com/valkyrjaio/forseti
 [master url]: https://github.com/valkyrjaio/ci-forseti-php/tree/master
 [vocabulary url]: https://github.com/valkyrjaio/.github/blob/26.x/VOCABULARY.md
 [contributing url]: https://github.com/valkyrjaio/.github/blob/26.x/CONTRIBUTING.md
