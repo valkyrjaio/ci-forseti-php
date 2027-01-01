@@ -17,7 +17,9 @@ use Valkyrja\Forseti\Support\JsonFile;
 use Valkyrja\Forseti\Tests\Abstract\ForsetiTestCase;
 use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 
+use function chmod;
 use function file_put_contents;
+use function is_readable;
 use function sys_get_temp_dir;
 use function tempnam;
 use function unlink;
@@ -71,6 +73,20 @@ final class JsonFileTest extends ForsetiTestCase
 
         $this->expectException(VectorDefectException::class);
         $this->expectExceptionMessage("Cannot read `{$this->path}`: $reason");
+
+        JsonFile::readMap($this->path);
+    }
+
+    public function testAFileWithNoReadPermission(): void
+    {
+        chmod($this->path, 0);
+
+        if (is_readable($this->path)) {
+            self::markTestSkipped('The user reads each file, such as root.');
+        }
+
+        $this->expectException(VectorDefectException::class);
+        $this->expectExceptionMessage("Cannot read `{$this->path}`: it is not a readable file");
 
         JsonFile::readMap($this->path);
     }
