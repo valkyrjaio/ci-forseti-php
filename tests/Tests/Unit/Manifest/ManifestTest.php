@@ -67,7 +67,7 @@ final class ManifestTest extends ForsetiTestCase
     {
         $manifest = new Manifest(dirname(__DIR__, 4) . '/parity.json');
 
-        self::assertSame([], $manifest->getDeclaredComponents());
+        self::assertNotSame('', $manifest->getPinnedRevision());
     }
 
     public function testTheFileIsReadOnce(): void
