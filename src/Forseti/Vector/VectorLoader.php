@@ -28,7 +28,10 @@ use function in_array;
 use function is_array;
 use function is_file;
 use function is_string;
+use function json_encode;
 use function sys_get_temp_dir;
+
+use const JSON_THROW_ON_ERROR;
 
 readonly class VectorLoader
 {
@@ -101,12 +104,14 @@ readonly class VectorLoader
             return $value;
         }
 
-        if (array_keys($value) !== ['fixture'] || ! is_string($value['fixture'])) {
+        if (array_keys($value) !== ['fixture']) {
             return array_map(fn (mixed $item): mixed => $this->copyFixtures($component, $item), $value);
         }
 
-        $fixture = $value['fixture'];
-        $path    = $this->getFixture($component, $fixture);
+        /** @var mixed $reference */
+        $reference = $value['fixture'];
+        $fixture   = is_string($reference) ? $reference : json_encode($reference, JSON_THROW_ON_ERROR);
+        $path      = is_string($reference) ? $this->getFixture($component, $reference) : '';
 
         if (! is_file($path)) {
             throw new VectorDefectException("The fixture `$fixture` of the component `$component` is not a file");

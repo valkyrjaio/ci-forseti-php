@@ -42,8 +42,8 @@ pins a revision of Forseti, and it declares the components that must pass:
 `VALKYRJA_VECTORS_PATH` names a checkout of Forseti at that revision. The
 package reads the checkout, and it never downloads one.
 
-`VectorLoader` gives the cases of one operation. Each fixture that an input
-names becomes the path of a copy, so a test can change the file:
+`VectorLoader` gives the cases of one operation. A map whose only key is
+`fixture` becomes the path of a copy, so a test can change the file:
 
 ```php
 use Valkyrja\Forseti\Checkout\Checkout;
