@@ -10,3 +10,8 @@ parameters:
     treatPhpDocTypesAsCertain: false
     ignoreErrors:
         - '#^Unsafe usage of new static\(\).$#'
+        # The package does not require PHPUnit, and a class that does not exist matches no throwable
+        -
+            identifier: class.notFound
+            message: '#PHPUnit\\Framework\\AssertionFailedError#'
+            path: ../../../src/Forseti/Vector/VectorRunner.php

@@ -29,5 +29,12 @@
 
         <!-- Up to the developers to ensure params for child classes match, not us -->
         <UnsafeInstantiation errorLevel="suppress" />
+
+        <!-- The package does not require PHPUnit, and a class that does not exist matches no throwable -->
+        <UndefinedClass>
+            <errorLevel type="suppress">
+                <referencedClass name="PHPUnit\Framework\AssertionFailedError" />
+            </errorLevel>
+        </UndefinedClass>
     </issueHandlers>
 </psalm>
