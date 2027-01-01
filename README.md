@@ -71,6 +71,32 @@ $length = VectorInput::optional($input['length'] ?? null, VectorInput::integer(.
 $mode   = VectorInput::name($input['mode'] ?? null, ['READ' => Mode::READ, 'WRITE' => Mode::WRITE]);
 ```
 
+`VectorRunner` runs one case. It gives the input to your closure, compares the
+result with the case, and gives an `Outcome`. It never throws for a case that
+does not pass:
+
+```php
+use Valkyrja\Forseti\Vector\CodeTrees;
+use Valkyrja\Forseti\Vector\VectorInput;
+use Valkyrja\Forseti\Vector\VectorRunner;
+
+$runner  = new VectorRunner(new CodeTrees(__DIR__ . '/src', [__DIR__ . '/tests']));
+$outcome = $runner->check($case, static fn (mixed $input): mixed => greet(VectorInput::string($input)));
+```
+
+`CodeTrees` names your source directory and your test directories. An error of
+PHP itself, such as a `DivisionByZeroError`, is a defect of the test when a file
+of the tests raised it, and a result of your code when a file of the source did.
+PHP raises the error for a wrong argument inside the function that you call, so
+a wrong call from a test counts as a result of your code. `VectorInput` gives
+each argument the right type.
+
+- `VectorRunner::anyOrder($list)` marks a list whose order does not count.
+- `VectorRunner::unsupported($reason)` reports that your code lacks the
+  operation.
+- The second argument of the constructor gives the shared names of a throwable,
+  where they are not the class name.
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 
