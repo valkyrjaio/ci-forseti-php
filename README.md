@@ -172,9 +172,10 @@ it never throws for a check that does not pass:
   change.
 - `knownComponents()` and `knownAdapters()`: Forseti has vectors for each
   component and each adapter that `parity.json` declares.
-- `consumers()`: the tests use each operation of a component. It takes the list
-  of the operations that the tests use, and `getConsumedOperations()` reads that
-  list from the source of the tests.
+- `consumers()`: the tests use each operation of a component. An undeclared
+  component is a gap, and an operation of an undeclared adapter does not count.
+  The check takes the list of the operations that the tests use, and
+  `getConsumedOperations()` reads that list from the source of the tests.
 
 ```php
 use Valkyrja\Forseti\Checkout\Checkout;
