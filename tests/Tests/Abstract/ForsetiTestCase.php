@@ -10,13 +10,10 @@ declare(strict_types=1);
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-namespace Valkyrja\Template\Tests\Abstract;
+namespace Valkyrja\Forseti\Tests\Abstract;
 
 use Valkyrja\PhpUnit\Abstract\ValkyrjaTestCase;
 
-/**
- * Test case for tests.
- */
-abstract class TemplateTestCase extends ValkyrjaTestCase
+abstract class ForsetiTestCase extends ValkyrjaTestCase
 {
 }

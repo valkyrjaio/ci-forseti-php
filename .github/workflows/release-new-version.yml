@@ -39,5 +39,5 @@ jobs:
           {"name": "Psalm",            "command": "psalm-outdated-check"},
           {"name": "Rector",           "command": "rector-outdated-check"}
         ]
-      info-class-path: src/Template/Constant/TemplateInfo.php
-      info-class-name: TemplateInfo
+      info-class-path: src/Forseti/Constant/ForsetiInfo.php
+      info-class-name: ForsetiInfo
