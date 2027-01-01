@@ -22,4 +22,4 @@ $finder = Finder::create()
     ->exclude('vendor')
     ->in(__DIR__ . '/../../../');
 
-return Rules::getConfig($finder, 'Project Template');
+return Rules::getConfig($finder, 'Valkyrja Forseti');

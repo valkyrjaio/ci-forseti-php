@@ -1,10 +1,12 @@
 {
-  "name"              : "valkyrja/php-template",
+  "name"              : "valkyrja/ci-forseti",
   "type"              : "library",
-  "description"       : "A PHP package template for the Valkyrja Framework",
+  "description"       : "The Forseti test vector harness for the Valkyrja Project.",
   "homepage"          : "https://www.valkyrja.io",
   "keywords"          : [
-    "template",
+    "ci",
+    "forseti",
+    "test-vectors",
     "valkyrja"
   ],
   "license"           : "MIT",
@@ -15,17 +17,16 @@
     }
   ],
   "require"           : {
-    "php"               : ">=8.4.27",
-    "valkyrja/valkyrja" : "^26.25.11"
+    "php" : ">=8.4.27"
   },
   "autoload"          : {
     "psr-4" : {
-      "Valkyrja\\Template\\" : "src/Template"
+      "Valkyrja\\Forseti\\" : "src/Forseti"
     }
   },
   "autoload-dev"      : {
     "psr-4" : {
-      "Valkyrja\\Template\\Tests\\" : "tests/Tests"
+      "Valkyrja\\Forseti\\Tests\\" : "tests/Tests"
     }
   },
   "scripts"           : {
