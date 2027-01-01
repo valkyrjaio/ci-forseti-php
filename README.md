@@ -84,7 +84,8 @@ $outcome = $parity->consumers('container', $parity->getConsumedOperations(__DIR_
 Write the operation as a literal string, as the first argument and without its
 name. An operation in a constant or a variable does not count. Where your tests
 load the cases through a method of your own, name that method in
-`CONSUMER_METHODS` in a subclass of `VectorParity`:
+`CONSUMER_METHODS` in a subclass of `VectorParity`. The list replaces the default
+one, so also name `getCases` where your tests call it:
 
 ```php
 VectorCases::provide('container.manager.child-container.get-service');
@@ -96,7 +97,8 @@ readonly class AppVectorParity extends VectorParity
 ```
 
 A `VectorDefectException` reports a manifest, a checkout or a vector file that
-is not valid, and a test file that cannot be read. [`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
+is not valid, and a test file or a test directory that cannot be read.
+[`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
 
 Versioning and Release Process
 ------------------------------
