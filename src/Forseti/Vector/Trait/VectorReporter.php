@@ -14,7 +14,7 @@ namespace Valkyrja\Forseti\Vector\Trait;
 
 use Closure;
 use Valkyrja\Forseti\Outcome\Data\Outcome;
-use Valkyrja\Forseti\Outcome\Enum\OutcomeStatus;
+use Valkyrja\Forseti\Support\OutcomeReport;
 use Valkyrja\Forseti\Vector\Data\VectorCase;
 use Valkyrja\Forseti\Vector\VectorLoader;
 use Valkyrja\Forseti\Vector\VectorRunner;
@@ -60,17 +60,12 @@ trait VectorReporter
      */
     protected static function assertOutcome(Outcome $outcome): void
     {
-        if ($outcome->status === OutcomeStatus::PASS) {
-            static::assertTrue(true);
-
-            return;
-        }
-
-        if ($outcome->status === OutcomeStatus::GAP || $outcome->status === OutcomeStatus::SKIP) {
-            static::markTestIncomplete($outcome->message);
-        }
-
-        static::fail($outcome->message);
+        OutcomeReport::send(
+            $outcome,
+            static fn (string $message) => static::assertTrue(true, $message),
+            static fn (string $message) => static::markTestIncomplete($message),
+            static fn (string $message) => static::fail($message)
+        );
     }
 
     /**
