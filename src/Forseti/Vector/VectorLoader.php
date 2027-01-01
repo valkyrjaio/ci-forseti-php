@@ -16,6 +16,7 @@ use Valkyrja\Forseti\Checkout\Checkout;
 use Valkyrja\Forseti\Manifest\Manifest;
 use Valkyrja\Forseti\Support\JsonFile;
 use Valkyrja\Forseti\Support\TemporaryCopy;
+use Valkyrja\Forseti\Support\ValueText;
 use Valkyrja\Forseti\Throwable\Exception\VectorDefectException;
 use Valkyrja\Forseti\Vector\Data\VectorCase;
 use Valkyrja\Forseti\Vector\Factory\VectorFileFactory;
@@ -28,13 +29,7 @@ use function in_array;
 use function is_array;
 use function is_file;
 use function is_string;
-use function json_encode;
 use function sys_get_temp_dir;
-
-use const JSON_THROW_ON_ERROR;
-use const JSON_UNESCAPED_LINE_TERMINATORS;
-use const JSON_UNESCAPED_SLASHES;
-use const JSON_UNESCAPED_UNICODE;
 
 readonly class VectorLoader
 {
@@ -113,9 +108,7 @@ readonly class VectorLoader
 
         /** @var mixed $reference */
         $reference = $value['fixture'];
-        $fixture   = is_string($reference)
-            ? $reference
-            : json_encode($reference, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS);
+        $fixture   = is_string($reference) ? $reference : ValueText::fromValue($reference);
         $path      = is_string($reference) ? $this->getFixture($component, $reference) : '';
 
         if (! is_file($path)) {
