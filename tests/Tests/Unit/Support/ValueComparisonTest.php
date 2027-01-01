@@ -79,6 +79,7 @@ final class ValueComparisonTest extends ForsetiTestCase
             'a list'                           => ['expected' => ['a' => [1]], 'actual' => ['a' => [1, 2]], 'subset' => ['a' => [1, 2]]],
             'a map inside a list'              => ['expected' => [['a' => 1]], 'actual' => [['a' => 1, 'b' => 2]], 'subset' => [['a' => 1, 'b' => 2]]],
             'an empty map'                     => ['expected' => ['a' => []], 'actual' => ['a' => ['b' => 1]], 'subset' => ['a' => ['b' => 1]]],
+            'a list where a map is expected'   => ['expected' => ['1' => 2], 'actual' => [1, 2], 'subset' => [1, 2]],
             'a result that is no map'          => ['expected' => ['a' => 1], 'actual' => $object, 'subset' => $object],
         ];
     }
